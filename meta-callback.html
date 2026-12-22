@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'">
+<meta name="robots" content="noindex">
+<title>Shopee Social Studio - รับผลล็อกอิน</title>
+<style>
+  body { font-family: system-ui, "Noto Sans Thai", sans-serif; max-width: 640px; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; }
+  textarea { width: 100%; height: 7rem; font: 0.85rem monospace; }
+  button { font-size: 1rem; padding: 0.5rem 1rem; margin-top: 0.5rem; }
+  .err { color: #b00020; font-weight: 600; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<h1>Shopee Social Studio</h1>
+<p id="cancelled" class="err" hidden>คุณยกเลิกการอนุญาต กลับไปกดเชื่อมใหม่ในแอป</p>
+<div id="ok" hidden>
+  <p>กดปุ่มด้านล่างเพื่อคัดลอก URL ทั้งหมด</p>
+  <textarea id="u" readonly></textarea><br>
+  <button id="copy" type="button">คัดลอก URL ทั้งหมด</button>
+  <span id="done" hidden> คัดลอกแล้ว</span>
+  <p>วาง URL นี้ในแอป Shopee Social Studio</p>
+</div>
+<p><small>หน้านี้ไม่ส่งข้อมูลไปที่ใดเลย แสดงเฉพาะ URL ของหน้านี้ในเบราว์เซอร์ของคุณ</small></p>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get("error")) { document.getElementById("cancelled").hidden = false; return; }
+  var box = document.getElementById("u");
+  box.value = location.href;
+  document.getElementById("ok").hidden = false;
+  // remove the one-time code from the address bar and history after showing it
+  try { history.replaceState(null, "", location.pathname); } catch (e) {}
+  document.getElementById("copy").addEventListener("click", function () {
+    box.select();
+    var done = function () { document.getElementById("done").hidden = false; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(done, function () { document.execCommand("copy"); done(); });
+    } else { document.execCommand("copy"); done(); }
+  });
+})();
+</script>
+</body>
+</html>
